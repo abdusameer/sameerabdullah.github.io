@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-Bot Walkthrough — Sameer Abdullah</title>
+<meta name="description" content="K-Bot: a paper-trading research system for Kalshi's 15-minute Bitcoin markets. Data collection, a probability model, an arena of paper-money agents, and what 1,076 paper trades taught me.">
+<link rel="canonical" href="https://sameerabdu.com/kbot/">
+<meta property="og:title" content="K-Bot Walkthrough — Sameer Abdullah">
+<meta property="og:description" content="Paper-trading research on Kalshi's 15-minute Bitcoin markets: what I built and what 1,076 paper trades taught me.">
+<meta property="og:url" content="https://sameerabdu.com/kbot/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://sameerabdu.com/kbot/img/agent-arena.webp">
+<meta name="theme-color" content="#0d1118">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; screenshots break wider than the text as "exhibits", each with a numbered caption because the tour is a real sequence. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #141a24; --muted: #5a6475; --line: #dde1e8;
+  --accent: #2e5bd7; --accent-soft: #e6ecfb; --up: #1f8a5b; --down: #c2413b; --shot-frame: #0b0f17;
+  --display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1118; --surface: #141a24; --ink: #e8ecf3; --muted: #97a1b3; --line: #253042;
+  --accent: #7ea0ff; --accent-soft: #1a2440; --up: #47c98d; --down: #ff7a72; --shot-frame: #05070b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1118; --surface: #141a24; --ink: #e8ecf3; --muted: #97a1b3; --line: #253042;
+  --accent: #7ea0ff; --accent-soft: #1a2440; --up: #47c98d; --down: #ff7a72; --shot-frame: #05070b; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
+.wrap { max-width: 1060px; margin: 0 auto; display: grid; gap: 56px }
+.text { max-width: 680px }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; font-weight: 700 }
+h2 { font-size: 1.55rem; line-height: 1.25; font-weight: 600 }
+h3 { font-size: 1.05rem; font-weight: 600 }
+p { margin: 0 }
+.stack { display: grid; gap: 16px }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent) }
+.muted { color: var(--muted) }
+code, .mono { font-family: var(--mono); font-size: .88em }
+
+header { padding-top: 56px; display: grid; gap: 20px }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 680px }
+.tags { display: flex; flex-wrap: wrap; gap: 8px }
+.tag { font: 500 12px/1 var(--mono); padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface) }
+.tag.safe { color: var(--up); border-color: color-mix(in srgb, var(--up) 40%, var(--line)) }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.stat { background: var(--surface); padding: 18px 18px 16px; display: grid; gap: 6px }
+.stat b { font: 600 1.5rem/1 var(--mono); font-variant-numeric: tabular-nums }
+.stat span { font-size: .9rem; color: var(--muted) }
+.down { color: var(--down) } .up { color: var(--up) }
+
+figure { margin: 0; display: grid; gap: 14px }
+.shot { background: var(--shot-frame); border-radius: 12px; padding: 10px; border: 1px solid var(--line) }
+.shot img { display: block; width: 100%; height: auto; border-radius: 6px }
+figcaption { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; max-width: 760px }
+figcaption .n { font: 600 .9rem/1.5 var(--mono); color: var(--accent); grid-row: span 2 }
+figcaption p { color: var(--muted) }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0 }
+.card p { color: var(--muted); font-size: .98rem }
+
+ol.learn { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line) }
+ol.learn li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 20px 0; border-bottom: 1px solid var(--line) }
+ol.learn li p { color: var(--muted) }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink) }
+
+.callout { background: var(--accent-soft); border-radius: 10px; padding: 20px 22px; display: grid; gap: 8px }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px }
+a { color: var(--accent) }
+.topbar { position: sticky; top: 0; z-index: 10; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 12px max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
+.topbar-in { max-width: 1060px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px }
+.topbar a { color: var(--ink); text-decoration: none; font: 500 13px/1.4 var(--mono); padding: 6px 0 }
+.topbar a:hover { color: var(--accent) }
+.topbar nav { display: flex; gap: 18px }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px }
+.backrow { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px }
+.backrow a { font: 500 14px/1.4 var(--mono) }
+.shot a { display: block; border-radius: 6px }
+.zoom { font: 500 12px/1.4 var(--mono); color: var(--muted); justify-self: start }
+@media (max-width: 480px) { .topbar { position: static } .topbar nav { gap: 14px } }
+</style>
+
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a href="../">← Sameer Abdullah</a>
+  <nav aria-label="Portfolio"><a href="../#projects">Projects</a><a href="../resume.pdf">Résumé</a><a href="../#contact">Contact</a></nav>
+</div></div>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Paper trading research · Kalshi KXBTC15M</div>
+    <h1>K-Bot: an arena of trading agents for Kalshi's 15-minute Bitcoin markets</h1>
+    <p class="lede">Every 15 minutes Kalshi asks one question: will Bitcoin finish above a set price? K-Bot records those markets around the clock, lets a lineage of paper-money agents bet on them, retires the ones that lose, and tests every new idea against data the agents have never seen.</p>
+    <div class="tags">
+      <span class="tag safe">Paper money only · live trading off</span>
+      <span class="tag">Python 3.12 · SQLite · DuckDB</span>
+      <span class="tag">Windows, runs 24/7 under a supervisor</span>
+      <span class="tag">Nov 2026</span>
+    </div>
+  </header>
+
+  <section class="stack">
+    <div class="stats" aria-label="Results to date">
+      <div class="stat"><b>1,753</b><span>markets recorded</span></div>
+      <div class="stat"><b>1,076</b><span>settled paper trades</span></div>
+      <div class="stat"><b>61%</b><span>trades won</span></div>
+      <div class="stat"><b class="down">−$521</b><span>paper P&amp;L, all agents</span></div>
+      <div class="stat"><b>14</b><span>agents born so far</span></div>
+      <div class="stat"><b>36,000</b><span>sizing rules tested</span></div>
+    </div>
+    <p class="muted text">Figures as of 30 Nov 2026. A 61% win rate and a loss at the same time is the main finding of the project, explained below.</p>
+  </section>
+
+  <section class="stack">
+    <div class="eyebrow">Walkthrough</div>
+    <h2>Three screens, one pipeline</h2>
+    <p class="text muted">Data comes in from Kalshi and the CF Benchmarks Bitcoin index, a model turns it into a probability, and the agents decide whether that probability is worth paying for after fees.</p>
+  </section>
+
+  <figure>
+    <div class="shot"><a href="img/signal-dashboard.webp" aria-label="Open full-size screenshot"><img src="img/signal-dashboard.webp" alt="Signal dashboard showing SKIP for market KXBTC15M-26NOV301715-15 with 382 seconds left, BTC at $58,966 against a $58,926 strike" width="1440" height="1000" loading="lazy" decoding="async"></a></div>
+    <figcaption><span class="n">01</span><h3>Signal dashboard</h3>
+      <p>The live view of one market: Bitcoin's index price against the strike, time left, the order book, and the model's reading. It shows SKIP by default and only turns a reading into a trade inside the entry window (about 150 seconds before close) when the edge survives Kalshi's fee and a cent of slippage. Data freshness is shown in milliseconds because stale prices are the fastest way to fool yourself.</p></figcaption>
+  </figure>
+
+  <figure>
+    <div class="shot"><a href="img/agent-arena.webp" aria-label="Open full-size screenshot"><img src="img/agent-arena.webp" alt="Kalshi Agent Arena: CLAUDE-013 active with $101.34 equity, 163 trades, 69.3% win rate, an equity curve, the agent lineage and a leaderboard of all generations" width="1440" height="1000" loading="lazy" decoding="async"></a></div>
+    <figcaption><span class="n">02</span><h3>Agent arena</h3>
+      <p>Each agent starts with $100 of paper money and frozen rules. Agents run side by side in lanes (one follows the model, one buys the market favourite). An agent that loses 60% from its peak, loses 15 in a row, or can no longer fund its stake is retired; a postmortem is written and a successor is born with the lessons learned. The leaderboard keeps every generation, dead or alive.</p></figcaption>
+  </figure>
+
+  <figure>
+    <div class="shot"><a href="img/arena-core.webp" aria-label="Open full-size screenshot"><img src="img/arena-core.webp" alt="Arena Core: a circular map with regions for agents, senses, decision, safety, memory and learning, plus a side panel listing every agent's balance, trades, rule and stake" width="1440" height="1000" loading="lazy" decoding="async"></a></div>
+    <figcaption><span class="n">03</span><h3>Arena Core</h3>
+      <p>The whole system on one circle. Senses are the live feeds (prices, order books, news), memory is every market recorded, decision is the model, agents are the lineage, learning holds the lessons, and safety holds the rules that keep it on paper. Each dot is a real record; hovering one shows it.</p></figcaption>
+  </figure>
+
+  <section class="stack">
+    <div class="eyebrow">What I built</div>
+    <h2>Components</h2>
+    <div class="grid2">
+      <div class="card"><h3>Data collection</h3><p>Collectors for Kalshi's Bitcoin, Ether, Solana, XRP and Dogecoin 15-minute markets, a websocket recorder for the order book, the BRTI index feed, a news collector, and NTP clock correction. Everything is timestamped on arrival and settlement results are captured.</p></div>
+      <div class="card"><h3>Signal model</h3><p>A probability model built from how far Bitcoin sits from the strike relative to its recent volatility and the time left, with Kalshi's own fee formula (0.07 × contracts × price × (1 − price)) built into every edge calculation.</p></div>
+      <div class="card"><h3>Agent arena</h3><p>Paper ledger, risk checks, lanes, death rules, postmortems and successors, all in one SQLite database. Agents can be revived, and every rule change is logged as an event with a backup.</p></div>
+      <div class="card"><h3>Operations</h3><p>A supervisor that restarts any crashed part, a scheduled task that starts the stack at logon, daily backups, a health check, and a second isolated agent (V2) with its own service and stop switch so experiments never touch the main system.</p></div>
+      <div class="card"><h3>Research tools</h3><p>A daily 9 AM pattern report, a loss and early-exit study, a sizing lab that tests thousands of position-sizing rules, an order-flow study, a news-day analysis, a skill-versus-luck profile for each agent, and a comparison against an outside signal service.</p></div>
+      <div class="card"><h3>Guard rails</h3><p>No order-placing code exists. Live trading is switched off in code and config, API keys stay outside the project, and a research result counts only if it holds on frozen data it was not tuned on.</p></div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="eyebrow">What I learned</div>
+    <h2>Lessons from 1,076 paper trades</h2>
+    <ol class="learn">
+      <li><h3>Winning most trades is not the same as making money</h3><p>The agents won 61% of their trades and still lost <span class="num">$521</span> in total. Favourites win often because they are expensive: a 70¢ contract has to win more than 70% of the time just to break even, and the fee comes on top.</p></li>
+      <li><h3>The market price is hard to beat</h3><p>Across every study, the model's probability was never more accurate than the midpoint of Kalshi's own order book. When the market already knows what the model knows, the edge after fees is close to zero.</p></li>
+      <li><h3>Stake size decides who survives</h3><p>CLAUDE-009 grew <span class="num">$100</span> to a peak of <span class="num">$301.75</span> with a fixed $25 stake, then a losing streak retired it at a 64% drawdown. When the stake was raised to $50, two agents were retired by their very first $50 loss. Simulation had predicted this: a fixed $25 stake on $100 retired 77 to 88% of simulated agents within 100 trades.</p></li>
+      <li><h3>Exits that feel safe cost money</h3><p>Stop-losses helped in one period and hurt in the next. Taking profit early at 1.25× or 1.5× the entry price did worse than holding to the end, because selling pays the fee a second time and cuts off the trades that would have paid the full dollar.</p></li>
+      <li><h3>Trading more often does not create an edge</h3><p>Buying the favourite at any moment from 14 minutes to 90 seconds before the close lost 2 to 7¢ per contract at every time point tested (7,531 simulated entries).</p></li>
+      <li><h3>Most clever ideas are luck</h3><p>The sizing lab tried 36,000 rules. The best ones on the first half of the data fell apart on the second half, and none earned a nomination. A finding only counts here with at least 100 trades, the same sign in both periods, and a confidence interval that excludes zero.</p></li>
+      <li><h3>Uptime is part of the result</h3><p>Overnight sleeps and reboots stopped data collection several times, once for 44 hours. Market data that is not recorded live is gone for good, so keeping the machine awake matters as much as the model.</p></li>
+    </ol>
+  </section>
+
+  <section class="callout">
+    <h3>Where it stands</h3>
+    <p>K-Bot runs every day on paper. Two agents are trading (CLAUDE-013 on the model lane, CLAUDE-014 on the favourite lane), the daily research report keeps testing new ideas, and the most promising pattern so far (90 to 97¢ favourites that the model agrees with) needs at least 100 trades in each period before it can be called real. Nothing here is a proven winning system, and no real money is at risk.</p>
+  </section>
+
+  <footer>Built with Python, SQLite, DuckDB and Kalshi's public market data. Screens captured from the running system on 30 Nov 2026. Paper results are simulated and are not filled live performance.<div class="backrow"><a href="../#projects">← Back to all projects</a><a href="../#contact">Get in touch</a></div>
+  </footer>
+</main>
+
+</body>
+</html>

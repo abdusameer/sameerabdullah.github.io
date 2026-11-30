@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sameer Abdullah — Software, Security &amp; AI</title>
-<meta name="description" content="Sameer Abdullah builds secure full-stack software and uses AI to help build, troubleshoot, and test it. Projects: Lumera PO, kbot, and a Roblox battleground game.">
+<meta name="description" content="Sameer Abdullah builds secure full-stack software and uses AI to help build, troubleshoot, and test it. Projects: Lumera PO, K-Bot, and a Roblox battleground game.">
+<link rel="canonical" href="https://sameerabdu.com/">
+<meta property="og:title" content="Sameer Abdullah — Software, Security &amp; AI">
+<meta property="og:description" content="Secure full-stack software, built with AI and verified with tests. Featured: Lumera PO, K-Bot, and a Roblox battleground game.">
+<meta property="og:url" content="https://sameerabdu.com/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B0F14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
@@ -572,6 +579,12 @@ footer{ border-top:1px solid var(--border); padding:48px 0 32px; }
 }
 .feat-lead .proj-name{ font-size:30px; }
 .proj-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; }
+.kstats{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:0 0 18px; }
+.kstats div{ background:var(--bg-2); padding:10px 12px; }
+.kstats dt{ font-family:var(--font-mono); font-size:10px; letter-spacing:0.06em; color:var(--text-faint); text-transform:uppercase; }
+.kstats dd{ margin:2px 0 0; font-family:var(--font-mono); font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+.kstats dd.neg{ color:#E8646A; }
+.proj-card .proj-actions{ margin-bottom:4px; }
 .proj-private{ font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); }
 .proj-note{
   font-size:12.5px; color:var(--text-faint); margin:4px 0 0; padding-top:14px;
@@ -850,18 +863,28 @@ footer{ border-top:1px solid var(--border); padding:48px 0 32px; }
         <!-- FEATURED 02: KBOT -->
         <article class="proj-card reveal" aria-labelledby="p-kbot">
           <div class="proj-num">02</div>
-          <h3 class="proj-name" id="p-kbot">kbot</h3>
+          <h3 class="proj-name" id="p-kbot">K-Bot</h3>
           <div class="proj-meta-row">
             <span class="status status-research">RESEARCH · PAPER TRADING</span>
+            <span class="proj-date">NOV 2026</span>
           </div>
-          <p class="proj-desc">A research project on Kalshi's 15-minute Bitcoin prediction markets. I collect market data, run paper-trading experiments, analyze how entry timing and holding time relate to outcomes, and built a dashboard to inspect the results.</p>
+          <p class="proj-desc">An arena of paper-money trading agents for Kalshi's 15-minute Bitcoin markets. It records every market around the clock, lets agents bet with simulated money, retires the ones that lose, and tests each new idea on data the agents have never seen.</p>
+          <dl class="kstats" aria-label="K-Bot paper results as of 30 Nov 2026">
+            <div><dt>Paper trades</dt><dd>1,076</dd></div>
+            <div><dt>Trades won</dt><dd>61%</dd></div>
+            <div><dt>Paper P&amp;L</dt><dd class="neg">−$521</dd></div>
+          </dl>
           <ul class="proj-highlights">
-            <li>Market-data collection for 15-minute BTC markets</li>
-            <li>Paper-trading experiments, with no real money at risk</li>
-            <li>Entry-time and holding-time analysis</li>
-            <li>A dashboard for reviewing experiment results</li>
+            <li>Collectors for Kalshi markets, the order book, and the CF Benchmarks BTC index</li>
+            <li>Probability model with Kalshi's fee formula built into every edge check</li>
+            <li>Agent lineage with retirement rules, postmortems, and a dashboard</li>
+            <li>Key finding: winning 61% of trades still lost money once prices and fees were counted</li>
           </ul>
-          <p class="proj-note">Everything described here is paper trading and analysis. None of it is a claim that the strategy is profitable.</p>
+          <div class="proj-stack">Python · SQLite · DuckDB</div>
+          <div class="proj-actions">
+            <a class="btn btn-primary" href="kbot/">READ THE WALKTHROUGH →</a>
+          </div>
+          <p class="proj-note">Paper money only. Live trading is switched off and no order-placing code exists. Nothing here is a proven winning system.</p>
         </article>
 
         <!-- FEATURED 03: ROBLOX -->
